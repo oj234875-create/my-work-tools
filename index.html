@@ -83,7 +83,7 @@
   <div id="toast"></div>
 
   <script>
-    const WEB_APP_URL = https://script.google.com/macros/s/AKfycbwJC16KyW7mK-K_4jsIgdvpiGzh5YaFaEu_sCW6kY-xpBv5IN1JYZxmxeaLnzOV7Hjt/exec;
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwJC16KyW7mK-K_4jsIgdvpiGzh5YaFaEu_sCW6kY-xpBv5IN1JYZxmxeaLnzOV7Hjt/exec';
 
     const REPO_URL_OVERRIDE = '';
     /* ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲ */
@@ -114,8 +114,9 @@
 
     const onPages = location.hostname.endsWith('.github.io');
     const pageUrl = onPages ? location.origin + location.pathname.replace(/index\.html$/, '') : '';
-
-    setLink('appUrl', WEB_APP_URL, 'https://script.google.com/macros/s/AKfycbwJC16KyW7mK-K_4jsIgdvpiGzh5YaFaEu_sCW6kY-xpBv5IN1JYZxmxeaLnzOV7Hjt/exec', 'appOpen');
+    setLink('pageUrl', pageUrl, 'GitHub Pages에 올리면 자동으로 표시됩니다');
+    setLink('repoUrl', detectRepoUrl(), 'GitHub Pages에 올리면 자동으로 표시됩니다', 'repoOpen');
+    setLink('appUrl', WEB_APP_URL, 'index.html 의 WEB_APP_URL 에 앱 주소를 넣어 주세요', 'appOpen');
     if (WEB_APP_URL) { $('appBig').href = WEB_APP_URL; $('appBig').classList.remove('off'); }
 
     function copy(id) {
