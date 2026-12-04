@@ -8,7 +8,7 @@ Google 시트를 데이터베이스로, Google Apps Script를 서버로 사용�
 |---|---|
 | 🌐 페이지 URL | [https://oj234875.github.io/reading-log/](https://oj234875-create.github.io/my-work-tools/) |
 | 📁 저장소 URL | [https://github.com/oj234875/reading-log](https://github.com/oj234875-create/my-work-tools) |
-| 📖 독서 기록 앱 | (여기에 Apps Script 웹 앱 URL 붙여넣기) |
+| 📖 독서 기록 앱 | (https://script.google.com/macros/s/AKfycbwJC16KyW7mK-K_4jsIgdvpiGzh5YaFaEu_sCW6kY-xpBv5IN1JYZxmxeaLnzOV7Hjt/exec) |
 
 ## ✨ 기능
 
