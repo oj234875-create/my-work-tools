@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📚 나의 독서 기록</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background: #faf6f0; color: #333; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 32px 16px 56px; }
+    h1 { text-align: center; font-size: 30px; margin: 16px 0 6px; }
+    .sub { text-align: center; color: #888; margin: 0 0 28px; }
+    .card { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 2px 6px rgba(0,0,0,.08); margin-bottom: 18px; }
+    .card h2 { font-size: 18px; color: #8b5e3c; margin: 0 0 14px; }
+    .link-row { padding: 12px 0; border-top: 1px solid #f0e8de; }
+    .link-row:first-of-type { border-top: none; padding-top: 0; }
+    .link-label { font-weight: bold; margin-bottom: 6px; }
+    .link-url { display: block; word-break: break-all; color: #8b5e3c; font-size: 15px; margin-bottom: 8px; }
+    .link-url.none { color: #aaa; }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #8b5e3c; background: #fff; color: #8b5e3c;
+           font-size: 14px; cursor: pointer; text-decoration: none; font-family: inherit; }
+    .btn.fill { background: #8b5e3c; color: #fff; }
+    .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+    .big { display: block; text-align: center; padding: 20px; font-size: 19px; font-weight: bold; border-radius: 14px;
+           background: #8b5e3c; color: #fff; text-decoration: none; box-shadow: 0 3px 8px rgba(0,0,0,.12); margin-bottom: 18px; }
+    .big.off { background: #c9b4a3; pointer-events: none; }
+    ul { margin: 0; padding-left: 20px; line-height: 1.9; }
+    .note { color: #999; font-size: 13px; margin-top: 10px; line-height: 1.6; }
+    #toast { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); background: rgba(0,0,0,.8); color: #fff;
+             padding: 12px 22px; border-radius: 30px; font-size: 15px; opacity: 0; transition: opacity .3s; pointer-events: none; }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>📚 나의 독서 기록</h1>
+    <p class="sub">Google 시트 + Google Apps Script로 만든 독서 기록 웹 앱</p>
+
+    <a id="appBig" class="big off" href="#" target="_blank" rel="noopener">📖 독서 기록 앱 열기</a>
+
+    <div class="card">
+      <h2>🔗 링크 모음</h2>
+
+      <div class="link-row">
+        <div class="link-label">🌐 페이지 URL (GitHub Pages)</div>
+        <a id="pageUrl" class="link-url" target="_blank" rel="noopener"></a>
+        <div class="btns">
+          <button class="btn" onclick="copy('pageUrl')">📋 복사</button>
+        </div>
+      </div>
+
+      <div class="link-row">
+        <div class="link-label">📁 저장소 URL (GitHub Repository)</div>
+        <a id="repoUrl" class="link-url" target="_blank" rel="noopener"></a>
+        <div class="btns">
+          <button class="btn" onclick="copy('repoUrl')">📋 복사</button>
+          <a id="repoOpen" class="btn fill" target="_blank" rel="noopener">저장소 열기</a>
+        </div>
+      </div>
+
+      <div class="link-row">
+        <div class="link-label">📖 독서 기록 앱 URL (Apps Script 웹 앱)</div>
+        <a id="appUrl" class="link-url" target="_blank" rel="noopener"></a>
+        <div class="btns">
+          <button class="btn" onclick="copy('appUrl')">📋 복사</button>
+          <a id="appOpen" class="btn fill" target="_blank" rel="noopener">앱 열기</a>
+        </div>
+      </div>
+      <p class="note">페이지 URL과 저장소 URL은 GitHub Pages 주소를 보고 자동으로 표시됩니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>✨ 기능</h2>
+      <ul>
+        <li>새 도서 추가 : 책 제목, 저자, 줄거리, 감상문, 별점(0.5점 단위)</li>
+        <li>독서 기록 목록과 상세 보기</li>
+        <li>기록 삭제 (확인 후 삭제)</li>
+        <li>독서 통계 : 읽은 책 수, 평균 별점</li>
+      </ul>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <script>
+    /* ▼▼▼ 여기에 Apps Script 웹 앱 URL을 붙여넣으세요 (배포 → 배포 관리에서 복사) ▼▼▼ */
+    const WEB_APP_URL = '';
+    /* 직접 지정하고 싶을 때만 입력 (비워 두면 자동으로 찾음) 예) 'https://github.com/내아이디/reading-log' */
+    const REPO_URL_OVERRIDE = '';
+    /* ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲ */
+
+    function $(id) { return document.getElementById(id); }
+
+    // GitHub Pages 주소(내아이디.github.io/저장소이름/)에서 저장소 주소를 알아냄
+    function detectRepoUrl() {
+      if (REPO_URL_OVERRIDE) return REPO_URL_OVERRIDE;
+      const host = location.hostname;
+      if (!host.endsWith('.github.io')) return '';
+      const user = host.replace('.github.io', '');
+      const first = location.pathname.split('/').filter(Boolean)[0];
+      const repo = (first && !first.includes('.')) ? first : host;   // 사용자 페이지면 저장소 이름 = 아이디.github.io
+      return 'https://github.com/' + user + '/' + repo;
+    }
+
+    function setLink(id, url, emptyText, openId) {
+      const a = $(id);
+      if (url) {
+        a.href = url; a.textContent = url; a.classList.remove('none');
+        if (openId) { $(openId).href = url; $(openId).removeAttribute('aria-disabled'); }
+      } else {
+        a.removeAttribute('href'); a.textContent = emptyText; a.classList.add('none');
+        if (openId) $(openId).setAttribute('aria-disabled', 'true');
+      }
+    }
+
+    const onPages = location.hostname.endsWith('.github.io');
+    const pageUrl = onPages ? location.origin + location.pathname.replace(/index\.html$/, '') : '';
+
+    setLink('pageUrl', pageUrl, 'GitHub Pages에 올리면 자동으로 표시됩니다');
+    setLink('repoUrl', detectRepoUrl(), 'GitHub Pages에 올리면 자동으로 표시됩니다', 'repoOpen');
+    setLink('appUrl', WEB_APP_URL, 'index.html 의 WEB_APP_URL 에 앱 주소를 넣어 주세요', 'appOpen');
+    if (WEB_APP_URL) { $('appBig').href = WEB_APP_URL; $('appBig').classList.remove('off'); }
+
+    function copy(id) {
+      const url = $(id).getAttribute('href');
+      if (!url) { toast('아직 주소가 없어요'); return; }
+      const done = function () { toast('📋 복사했어요'); };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url); done(); });
+      } else { fallbackCopy(url); done(); }
+    }
+    function fallbackCopy(text) {
+      const t = document.createElement('textarea');
+      t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t);
+    }
+    function toast(msg) {
+      const t = $('toast'); t.textContent = msg; t.classList.add('show');
+      setTimeout(function () { t.classList.remove('show'); }, 1800);
+    }
+  </script>
+</body>
+</html>

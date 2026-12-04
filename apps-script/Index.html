@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background: #faf6f0;
+      color: #333;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+
+    /* 화면 전환 : active 가 붙은 화면만 보임 */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    h1 { text-align: center; margin: 24px 0 4px; font-size: 28px; }
+    h2 { font-size: 22px; margin: 8px 0 16px; }
+    .sub { text-align: center; color: #888; margin: 0 0 32px; }
+
+    /* 메인 버튼 */
+    .menu { display: flex; flex-direction: column; gap: 14px; }
+    .big {
+      padding: 22px; font-size: 19px; font-weight: bold;
+      border: none; border-radius: 14px; cursor: pointer;
+      background: #8b5e3c; color: #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,.12);
+    }
+    .big.alt { background: #fff; color: #8b5e3c; border: 2px solid #8b5e3c; }
+    .big:active { transform: scale(.98); }
+
+    /* 통계 */
+    .stats {
+      margin-top: 40px; padding: 20px; border-radius: 14px;
+      background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.08);
+    }
+    .stats h2 { font-size: 17px; color: #8b5e3c; margin: 0 0 14px; text-align: center; }
+    .stat-row { display: flex; }
+    .stat { flex: 1; text-align: center; }
+    .stat + .stat { border-left: 1px solid #eee; }
+    .num { font-size: 30px; font-weight: bold; color: #8b5e3c; }
+    .label { color: #888; font-size: 14px; margin-top: 2px; }
+
+    /* 입력 화면 */
+    .back {
+      background: none; border: none; color: #8b5e3c;
+      font-size: 15px; cursor: pointer; padding: 6px 0; margin-bottom: 8px;
+    }
+    label { display: block; font-weight: bold; margin: 16px 0 6px; }
+    .req { color: #d9534f; }
+    input, textarea {
+      width: 100%; padding: 12px; font-size: 16px; font-family: inherit;
+      border: 1px solid #ddd; border-radius: 10px; background: #fff;
+    }
+    textarea { resize: vertical; }
+    input:focus, textarea:focus { outline: none; border-color: #8b5e3c; }
+    .hint { color: #999; font-size: 13px; margin: 6px 0 0; }
+    .rating-box { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    #ratingText { font-size: 17px; font-weight: bold; color: #8b5e3c; min-width: 60px; }
+    .step {
+      padding: 6px 12px; border: 1px solid #ddd; border-radius: 8px;
+      background: #fff; cursor: pointer; font-size: 14px;
+    }
+    .primary {
+      width: 100%; margin-top: 28px; padding: 16px; font-size: 18px; font-weight: bold;
+      border: none; border-radius: 12px; background: #8b5e3c; color: #fff; cursor: pointer;
+    }
+    .primary:disabled { background: #c9b4a3; cursor: default; }
+    .danger {
+      width: 100%; margin-top: 16px; padding: 14px; font-size: 16px; font-weight: bold;
+      border: 2px solid #d9534f; border-radius: 12px; background: #fff; color: #d9534f; cursor: pointer;
+    }
+    .danger:active { background: #fdf0ef; }
+    .danger:disabled { opacity: .5; cursor: default; }
+
+    /* 별 : 회색 별 위에 노란 별을 0% / 50% / 100% 너비로 겹쳐서 반쪽 별 표현 */
+    .star { position: relative; display: inline-block; line-height: 1; color: #ddd; }
+    .star::before { content: '★'; }
+    .star .fill {
+      position: absolute; left: 0; top: 0; height: 100%;
+      overflow: hidden; white-space: nowrap; color: #f5b301; pointer-events: none;
+    }
+    .star .fill::before { content: '★'; }
+    .stars { white-space: nowrap; }
+    .stars.input { font-size: 42px; cursor: pointer; user-select: none; touch-action: manipulation; }
+    .stars.small { font-size: 16px; }
+    .stars.mid { font-size: 24px; }
+
+    /* 목록 */
+    .item {
+      background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.07); cursor: pointer;
+    }
+    .item:hover { box-shadow: 0 3px 10px rgba(0,0,0,.13); }
+    .item-title { font-size: 18px; font-weight: bold; margin-bottom: 4px; }
+    .item-meta { color: #888; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .empty { text-align: center; color: #999; padding: 40px 0; }
+
+    /* 상세 */
+    .card { background: #fff; border-radius: 14px; padding: 22px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .card h2 { margin: 0 0 4px; font-size: 24px; }
+    .author { color: #666; margin-bottom: 4px; }
+    .date { color: #aaa; font-size: 13px; margin-bottom: 14px; }
+    .card h3 { font-size: 16px; color: #8b5e3c; margin: 22px 0 8px; }
+    .text { white-space: pre-wrap; line-height: 1.7; word-break: break-word; }
+
+    /* 알림 메시지 */
+    #toast {
+      position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);
+      background: rgba(0,0,0,.8); color: #fff; padding: 12px 22px; border-radius: 30px;
+      font-size: 15px; opacity: 0; transition: opacity .3s; pointer-events: none;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- ① 메인 화면 -->
+    <section id="home" class="screen active">
+      <h1>📚 나의 독서 기록</h1>
+      <p class="sub">읽은 책을 기록하고 돌아보세요</p>
+      <div class="menu">
+        <button class="big" onclick="openAdd()">✏️ 새 도서 추가하기</button>
+        <button class="big alt" onclick="openList()">📖 독서 기록 보기</button>
+      </div>
+      <div class="stats">
+        <h2>나의 독서 통계</h2>
+        <div class="stat-row">
+          <div class="stat">
+            <div class="num" id="statCount">-</div>
+            <div class="label">읽은 책</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="statAvg">-</div>
+            <div class="label">평균 별점</div>
+            <div id="statStars" class="stars small"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ② 새 도서 추가 화면 -->
+    <section id="add" class="screen">
+      <button class="back" onclick="goHome()">← 처음으로</button>
+      <h2>새 도서 추가하기</h2>
+
+      <label for="title">책 제목 <span class="req">*</span></label>
+      <input id="title" maxlength="200" placeholder="예) 어린 왕자">
+
+      <label for="author">저자</label>
+      <input id="author" maxlength="100" placeholder="예) 앙투안 드 생텍쥐페리">
+
+      <label for="summary">간단한 줄거리</label>
+      <textarea id="summary" rows="4" placeholder="어떤 이야기였나요?"></textarea>
+
+      <label for="review">감상문</label>
+      <textarea id="review" rows="6" placeholder="읽고 난 느낌을 자유롭게 적어 보세요"></textarea>
+
+      <label>별점 <span class="req">*</span></label>
+      <div class="rating-box">
+        <div id="ratingInput" class="stars input"></div>
+        <span id="ratingText">-</span>
+      </div>
+      <div class="rating-box" style="margin-top:8px">
+        <button type="button" class="step" onclick="stepRating(-0.5)">− 0.5</button>
+        <button type="button" class="step" onclick="stepRating(0.5)">+ 0.5</button>
+      </div>
+      <p class="hint">별의 왼쪽 절반을 누르면 0.5점, 오른쪽 절반을 누르면 1점이 올라갑니다.</p>
+
+      <button id="saveBtn" class="primary" onclick="save()">저장하기</button>
+    </section>
+
+    <!-- ③ 독서 기록 목록 화면 -->
+    <section id="list" class="screen">
+      <button class="back" onclick="goHome()">← 처음으로</button>
+      <h2>독서 기록 목록</h2>
+      <div id="bookList"></div>
+    </section>
+
+    <!-- ④ 상세 보기 화면 -->
+    <section id="detail" class="screen">
+      <button class="back" onclick="showScreen('list')">← 목록으로</button>
+      <div id="detailBox"></div>
+    </section>
+
+  </div>
+  <div id="toast"></div>
+
+  <script>
+    let rating = 0;     // 입력 중인 별점
+    let books = [];     // 불러온 독서 기록
+
+    /* ---------- 공통 도구 ---------- */
+    function $(id) { return document.getElementById(id); }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+      $(id).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // 글자 속 <, > 같은 기호를 안전하게 바꿔서 화면이 깨지지 않게 함
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(function () { t.classList.remove('show'); }, 2000);
+    }
+
+    function fmt(r) { return Number(r).toFixed(1) + '점'; }   // 3.5 → "3.5점"
+
+    /* ---------- 별 그리기 (반쪽 별 지원) ---------- */
+    function starsHTML(value) {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        const fill = value >= i ? 100 : (value >= i - 0.5 ? 50 : 0);
+        html += '<span class="star" data-i="' + i + '"><span class="fill" style="width:' + fill + '%"></span></span>';
+      }
+      return html;
+    }
+
+    /* ---------- 별점 입력 ---------- */
+    function paintInput(value) {
+      $('ratingInput').querySelectorAll('.star').forEach(function (star, idx) {
+        const i = idx + 1;
+        const fill = value >= i ? 100 : (value >= i - 0.5 ? 50 : 0);
+        star.querySelector('.fill').style.width = fill + '%';
+      });
+    }
+
+    function setRating(value) {
+      rating = Math.max(0, Math.min(5, value));
+      paintInput(rating);
+      $('ratingText').textContent = rating ? fmt(rating) : '-';
+    }
+
+    function stepRating(delta) {
+      setRating((rating || 0) + delta);
+    }
+
+    // 마우스(손가락) 위치가 별의 왼쪽 절반이면 0.5점, 오른쪽 절반이면 1점
+    function valueFromEvent(e) {
+      const star = e.target.closest('.star');
+      if (!star) return null;
+      const box = star.getBoundingClientRect();
+      const i = Number(star.dataset.i);
+      return (e.clientX - box.left) < box.width / 2 ? i - 0.5 : i;
+    }
+
+    function initRatingInput() {
+      const box = $('ratingInput');
+      box.innerHTML = starsHTML(0);
+      box.addEventListener('mousemove', function (e) {   // 마우스를 올리면 미리 보기
+        const v = valueFromEvent(e);
+        if (v !== null) paintInput(v);
+      });
+      box.addEventListener('mouseleave', function () { paintInput(rating); });
+      box.addEventListener('click', function (e) {
+        const v = valueFromEvent(e);
+        if (v !== null) setRating(v);
+      });
+    }
+
+    /* ---------- ① 메인 화면 ---------- */
+    function goHome() {
+      showScreen('home');
+      loadStats();
+    }
+
+    function loadStats() {
+      google.script.run
+        .withSuccessHandler(function (s) {
+          $('statCount').textContent = s.count + '권';
+          $('statAvg').textContent = s.count ? fmt(s.avg) : '-';
+          $('statStars').innerHTML = s.count ? starsHTML(Math.round(s.avg * 2) / 2) : '';
+        })
+        .withFailureHandler(function (err) {
+          $('statCount').textContent = '-';
+          $('statAvg').textContent = '-';
+          console.error(err);
+        })
+        .getStats();
+    }
+
+    /* ---------- ② 새 도서 추가 ---------- */
+    function openAdd() {
+      showScreen('add');
+      $('title').focus();
+    }
+
+    function resetForm() {
+      ['title', 'author', 'summary', 'review'].forEach(function (id) { $(id).value = ''; });
+      setRating(0);
+    }
+
+    function save() {
+      const book = {
+        title: $('title').value.trim(),
+        author: $('author').value.trim(),
+        summary: $('summary').value.trim(),
+        review: $('review').value.trim(),
+        rating: rating
+      };
+      if (!book.title) { alert('책 제목을 입력해 주세요.'); $('title').focus(); return; }
+      if (!book.rating) { alert('별점을 선택해 주세요. (0.5 ~ 5점)'); return; }
+
+      const btn = $('saveBtn');
+      btn.disabled = true;
+      btn.textContent = '저장하는 중…';
+
+      google.script.run
+        .withSuccessHandler(function () {
+          btn.disabled = false;
+          btn.textContent = '저장하기';
+          resetForm();
+          toast('📚 저장했어요!');
+          goHome();
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false;
+          btn.textContent = '저장하기';
+          alert('저장하지 못했어요: ' + err.message);
+        })
+        .addBook(book);
+    }
+
+    /* ---------- ③ 독서 기록 목록 ---------- */
+    function openList() {
+      showScreen('list');
+      $('bookList').innerHTML = '<p class="empty">불러오는 중…</p>';
+      google.script.run
+        .withSuccessHandler(function (list) {
+          books = list;
+          renderList();
+        })
+        .withFailureHandler(function (err) {
+          $('bookList').innerHTML = '<p class="empty">불러오지 못했어요: ' + esc(err.message) + '</p>';
+        })
+        .getBooks();
+    }
+
+    function renderList() {
+      if (!books.length) {
+        $('bookList').innerHTML =
+          '<p class="empty">아직 기록이 없어요.<br><br>' +
+          '<button class="step" onclick="openAdd()">✏️ 첫 책 기록하러 가기</button></p>';
+        return;
+      }
+      $('bookList').innerHTML = books.map(function (b, i) {
+        return '<div class="item" onclick="openDetail(' + i + ')">' +
+                 '<div class="item-title">' + esc(b.title) + '</div>' +
+                 '<div class="item-meta">' +
+                   '<span>' + (b.author ? esc(b.author) + ' · ' : '') + esc(b.date) + '</span>' +
+                   '<span class="stars small">' + starsHTML(b.rating) + '</span>' +
+                 '</div>' +
+               '</div>';
+      }).join('');
+    }
+
+    /* ---------- ④ 상세 보기 ---------- */
+    function openDetail(i) {
+      const b = books[i];
+      if (!b) return;
+      $('detailBox').innerHTML =
+        '<div class="card">' +
+          '<h2>' + esc(b.title) + '</h2>' +
+          '<div class="author">' + (b.author ? '저자 : ' + esc(b.author) : '저자 정보 없음') + '</div>' +
+          '<div class="date">기록한 날 : ' + esc(b.date) + '</div>' +
+          '<div><span class="stars mid">' + starsHTML(b.rating) + '</span> ' +
+            '<b style="color:#8b5e3c">' + fmt(b.rating) + '</b></div>' +
+          '<h3>📖 줄거리</h3>' +
+          '<div class="text">' + (b.summary ? esc(b.summary) : '<span style="color:#aaa">작성하지 않았어요</span>') + '</div>' +
+          '<h3>💭 감상문</h3>' +
+          '<div class="text">' + (b.review ? esc(b.review) : '<span style="color:#aaa">작성하지 않았어요</span>') + '</div>' +
+        '</div>' +
+        '<button id="deleteBtn" class="danger" onclick="removeBook(' + i + ')">🗑️ 이 기록 삭제하기</button>';
+      showScreen('detail');
+    }
+
+    /* ---------- ⑤ 기록 삭제 ---------- */
+    function removeBook(i) {
+      const b = books[i];
+      if (!b) return;
+      if (!b.id) {
+        alert('이 기록은 ID가 없어서 삭제할 수 없어요.\nGoogle 시트에서 해당 줄을 직접 삭제해 주세요.');
+        return;
+      }
+      // 실수로 지우지 않도록 한 번 더 물어봄
+      if (!confirm('「' + b.title + '」 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.')) return;
+
+      const btn = $('deleteBtn');
+      btn.disabled = true;
+      btn.textContent = '삭제하는 중…';
+
+      google.script.run
+        .withSuccessHandler(function () {
+          toast('🗑️ 삭제했어요');
+          openList();     // 목록을 새로 불러옴
+          loadStats();    // 메인 화면 통계도 갱신
+        })
+        .withFailureHandler(function (err) {
+          btn.disabled = false;
+          btn.textContent = '🗑️ 이 기록 삭제하기';
+          alert('삭제하지 못했어요: ' + err.message);
+        })
+        .deleteBook(b.id);
+    }
+
+    /* ---------- 시작 ---------- */
+    initRatingInput();
+    setRating(0);
+    loadStats();
+  </script>
+</body>
+</html>
